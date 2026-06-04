@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHMONEY CHECK — тест на знание</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Manrope:wght@400;500;700&family=Martian+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090a; --bg2:#0e1011; --card:#121416;
+    --ink:#f3f5f2; --muted:#8a908c; --line:#23262a;
+    --money:#27ff8b; --ice:#9fe6ff; --hot:#ff4d57; --gold:#ffd24a;
+    --shadow:0 30px 80px -30px rgba(0,0,0,.9);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(39,255,139,.10), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(159,230,255,.08), transparent 55%),
+      var(--bg);
+    color:var(--ink); min-height:100%;
+    display:flex;align-items:center;justify-content:center;
+    padding:28px 16px; overflow-x:hidden;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{width:100%;max-width:620px;position:relative;z-index:1}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+  .pad{padding:30px 28px 32px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--money);box-shadow:0 0 12px var(--money);display:inline-block;margin-right:8px;vertical-align:middle;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .timer{font-family:'Martian Mono',monospace;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--money);display:flex;align-items:center;gap:8px;text-transform:none}
+  .timer::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+  .timer.idle{color:var(--muted)}
+  .timer.idle::before{box-shadow:none;opacity:.5}
+  .timer.warn{color:var(--hot);animation:pulse 1s infinite}
+  .kicker{font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:.32em;color:var(--money);text-transform:uppercase;margin-bottom:18px}
+  h1{font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(36px,8.4vw,58px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase}
+  h1 .glow{color:var(--money);text-shadow:0 0 34px rgba(39,255,139,.45)}
+  .sub{color:var(--muted);font-size:15.5px;line-height:1.6;margin:18px 0 26px;max-width:48ch}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+  .chip{font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:rgba(159,230,255,.04)}
+  .btn{font-family:'Unbounded',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:15px;background:var(--money);color:#04130a;border:none;border-radius:14px;padding:17px 26px;width:100%;cursor:pointer;transition:transform .15s,box-shadow .25s;box-shadow:0 0 0 rgba(39,255,139,0)}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -14px rgba(39,255,139,.6)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--money);color:var(--money);box-shadow:none}
+  .progress{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .bar{flex:1;height:6px;background:#1c1f22;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ice),var(--money));border-radius:99px;transition:width .45s cubic-bezier(.5,0,0,1)}
+  .count{font-family:'Martian Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+  .tag{display:inline-block;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .q{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(20px,4.4vw,25px);line-height:1.22;letter-spacing:-.01em;margin-bottom:22px}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{text-align:left;font-family:'Manrope',sans-serif;font-size:15.5px;font-weight:600;color:var(--ink);background:#16191b;border:1px solid var(--line);border-radius:13px;padding:15px 16px;cursor:pointer;transition:all .15s;display:flex;gap:13px;align-items:flex-start;line-height:1.35}
+  .opt .key{font-family:'Martian Mono',monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:7px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px;transition:all .15s}
+  .opt:hover:not(:disabled){border-color:#3a4046;background:#1b1f22;transform:translateX(3px)}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--money);background:rgba(39,255,139,.10)}
+  .opt.correct .key{border-color:var(--money);color:var(--money);background:rgba(39,255,139,.12)}
+  .opt.wrong{border-color:var(--hot);background:rgba(255,77,87,.09)}
+  .opt.wrong .key{border-color:var(--hot);color:var(--hot)}
+  .opt.dim{opacity:.4}
+  .note{margin-top:18px;border-left:3px solid var(--ice);background:rgba(159,230,255,.05);border-radius:0 10px 10px 0;padding:13px 15px;font-size:14px;line-height:1.55;color:#cfd6d2;opacity:0;transform:translateY(6px);transition:.3s}
+  .note.show{opacity:1;transform:none}
+  .note b{color:var(--ice);font-weight:700}
+  .next{margin-top:22px}
+  .score-num{font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(56px,16vw,110px);line-height:1;letter-spacing:-.03em}
+  .score-num span{color:var(--money);text-shadow:0 0 40px rgba(39,255,139,.4)}
+  .v-detail{font-family:'Martian Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--muted);margin-top:14px}
+  .v-detail .to{color:var(--hot)}
+  .verdict-tag{font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:22px 0 8px}
+  .verdict-title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(24px,5.5vw,34px);line-height:1.05;text-transform:uppercase;margin-bottom:14px}
+  .verdict-body{color:var(--muted);font-size:15.5px;line-height:1.65;margin-bottom:28px}
+  .fade{animation:fade .4s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .hidden{display:none!important}
+  .foot{text-align:center;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:.15em;color:#41464a;margin-top:18px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="topbar"><span><span class="dot"></span>shmoney&nbsp;check</span><span id="timer" class="timer idle">12:00</span></div>
+
+    <section id="intro" class="pad fade">
+      <div class="kicker">// проверка базы · без воды</div>
+      <h1>А ты вообще<br><span class="glow">выкупаешь?</span></h1>
+      <p class="sub">38 вопросов по конкретике: дискография Rocket, LILDRUGHILL и Showbiz School, годы релизов, треки по альбомам, фиты и отсылки. Вопросы идут вперемешку. На всё — 12 минут. Время вышло — тест закрывается, результат фиксируется.</p>
+      <div class="meta">
+        <span class="chip">Rocket</span>
+        <span class="chip">LILDRUGHILL</span>
+        <span class="chip">Showbiz School</span>
+        <span class="chip">альбомы · годы</span>
+        <span class="chip">треки ↔ фиты</span>
+        <span class="chip">отсылки</span>
+      </div>
+      <button class="btn" onclick="start()">Запустить таймер →</button>
+      <div class="foot">38 вопросов · 12 минут на всё</div>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <div class="progress"><div class="bar"><i id="fill"></i></div><div class="count" id="count"></div></div>
+      <div class="pad">
+        <div class="tag" id="tag"></div>
+        <div class="q" id="question"></div>
+        <div class="opts" id="opts"></div>
+        <div class="note" id="note"></div>
+        <button class="btn next hidden" id="next" onclick="nextQ()">Дальше →</button>
+      </div>
+    </section>
+
+    <section id="result" class="hidden pad">
+      <div class="kicker">// вердикт</div>
+      <div class="score-num"><span id="sc">0</span>/<span id="total">38</span></div>
+      <div class="v-detail" id="v-detail"></div>
+      <div class="verdict-tag" id="v-tag"></div>
+      <div class="verdict-title" id="v-title"></div>
+      <div class="verdict-body" id="v-body"></div>
+      <button class="btn ghost" onclick="restart()">Пройти заново ↺</button>
+    </section>
+  </div>
+</div>
+
+<script>
+// Вопросы идут вперемешку: Rocket / LILDRUGHILL / Showbiz / треки / отсылки чередуются.
+const QUESTIONS = [
+  { tag:"Дискография · Rocket", q:"Самый свежий большой альбом Rocket (конец 2025-го)?",
+    opts:["«Ego Trippin'»","«OMG Season»","«Fuck The Industry»","«Mansplain»"],
+    a:2, note:"<b>«Fuck The Industry»</b> — декабрь 2025, 17 сольных треков." },
+  { tag:"Дискография · LILDRUGHILL", q:"«Reefer Madness» (2024) — чей это альбом?",
+    opts:["Rocket","LILDRUGHILL","Showbiz School","FRESCO"],
+    a:1, note:"<b>LILDRUGHILL</b> — EP на 7 треков, один фит с Rocket. Тут ИИ-тесты часто косячат и вешают его на Rocket." },
+  { tag:"Showbiz School", q:"Кто основал студию Shmoney Sound?",
+    opts:["Rocket","Showbiz School","FRESCO","LILDRUGHILL"],
+    a:1, note:"<b>Showbiz School</b> (Евгений Жарков). Студия стала базой для Fresco, Marco-9, Lildrughill и других." },
+  { tag:"Треки ↔ альбомы", q:"Трек «She Wants» — с какого релиза Rocket?",
+    opts:["«Ego Trippin'»","«Aeon Values»","«Supreme Swings»","«OMG Season»"],
+    a:1, note:"<b>«Aeon Values»</b> (2020)." },
+  { tag:"Дискография · Rocket", q:"Настоящее имя Rocket?",
+    opts:["Михаил Струев","Евгений Жарков","Дмитрий Королёв","Артём Калашников"],
+    a:2, note:"<b>Дмитрий Королёв</b>, род. 12 октября 1997, Москва." },
+  { tag:"Дискография · LILDRUGHILL", q:"Сколько полноценных релизов LILDRUGHILL выпустил за 2023 год?",
+    opts:["Один","Два","Три","Четыре"],
+    a:2, note:"<b>Три</b>: «evolve», «rEVOLVE» и «test drive: archive»." },
+  { tag:"Треки ↔ альбомы", q:"На каком альбоме Rocket трек «STFU» (feat. Showbiz School)?",
+    opts:["«Aeon Values»","«Supreme Swings»","«Ego Trippin'»","«OMG Season»"],
+    a:1, note:"<b>«Supreme Swings»</b> (2020)." },
+  { tag:"Отсылки", q:"Альбом Rocket 2023 года с названием-отсылкой к «Звёздным войнам»?",
+    opts:["«OMG Season»","«SKYWALKER»","«Mansplain»","«Aeon Values»"],
+    a:1, note:"<b>«SKYWALKER»</b> (2023)." },
+  { tag:"Треки · LILDRUGHILL", q:"Трек «Jane & Jessie» — с какого альбома LILDRUGHILL?",
+    opts:["«glow»","«rEVOLVE»","«Reefer Madness»","«test drive: archive»"],
+    a:1, note:"<b>«rEVOLVE»</b> (2023), пятый трек." },
+  { tag:"Showbiz School", q:"Настоящее имя Showbiz School?",
+    opts:["Дмитрий Королёв","Михаил Струев","Евгений Жарков","Давид Оганнисян"],
+    a:2, note:"<b>Евгений Жарков</b> — основатель студии Shmoney Sound." },
+  { tag:"Треки ↔ альбомы", q:"На каком альбоме Rocket трек «Money Flow»?",
+    opts:["«Ego Trippin'»","«Supreme Swings»","«Aeon Values»","«OMG Season»"],
+    a:1, note:"<b>«Supreme Swings»</b> (2020)." },
+  { tag:"Дискография · LILDRUGHILL", q:"Дебютный альбом LILDRUGHILL (2016)?",
+    opts:["«Drugstore»","«STELLA»","«EXIT»","«gossip»"],
+    a:0, note:"<b>«Drugstore»</b> (2016). STELLA — 2018, EXIT и gossip — 2019." },
+  { tag:"Дискография · Rocket", q:"«OMG Season» (2023) — чей это релиз?",
+    opts:["Rocket","LILDRUGHILL","Showbiz School","FRESCO"],
+    a:0, note:"<b>Rocket</b>. Мрачный мемфисский трэп с минимал-битами." },
+  { tag:"Треки · LILDRUGHILL", q:"Трек «public enemy №1» — с какого релиза LILDRUGHILL?",
+    opts:["«rEVOLVE»","«test drive: archive»","«Reefer Madness»","«glow»"],
+    a:2, note:"<b>«Reefer Madness»</b> (EP, 2024)." },
+  { tag:"Треки ↔ альбомы", q:"Трек «Left, Right» (feat. Showbiz School) — с какого релиза Rocket?",
+    opts:["«Supreme Swings»","«Ego Trippin'»","«Aeon Values»","«Mansplain»"],
+    a:2, note:"<b>«Aeon Values»</b> (2020)." },
+  { tag:"Студия / FRESCO", q:"FRESCO в крю — это в первую очередь…",
+    opts:["Битмейкер и саундпродюсер","Только рэпер","Концертный диджей","Директор лейбла"],
+    a:0, note:"<b>FRESCO</b> — ключевой продюсер: большая часть треков Rocket сделана с ним." },
+  { tag:"Треки ↔ альбомы", q:"Трек «Mario Kart» LILDRUGHILL — с какого альбома?",
+    opts:["«gossip»","«glow»","«EXIT»","«All Babies Fly»"],
+    a:1, note:"<b>«glow»</b> (2021)." },
+  { tag:"Дискография · Rocket", q:"В каком году вышел «Ego Trippin'»?",
+    opts:["2019","2020","2021","2023"],
+    a:2, note:"<b>2021</b>, 10 треков." },
+  { tag:"Отсылки", q:"К какому аниме есть отсылки в треках Rocket?",
+    opts:["One Piece","Bleach","Наруто","Dragon Ball"],
+    a:2, note:"К <b>«Наруто»</b> (плюс есть отсылки к Джеки Чану)." },
+  { tag:"Треки · LILDRUGHILL", q:"Трек «burn out» — с какого релиза LILDRUGHILL?",
+    opts:["«rEVOLVE»","«Reefer Madness»","«test drive: archive»","«gossip»"],
+    a:2, note:"<b>«test drive: archive»</b> (микстейп, 2023)." },
+  { tag:"Дискография · LILDRUGHILL", q:"Под каким битмейкерским псевдонимом LILDRUGHILL делал биты до рэпа?",
+    opts:["SKB","C V P Y","Brodinski","SenseiATL"],
+    a:1, note:"<b>C V P Y</b> — середина 2010-х." },
+  { tag:"Треки ↔ альбомы", q:"На каком альбоме Rocket трек «Vetements, Balmain» (feat. LILDRUGHILL)?",
+    opts:["«Ego Trippin'»","«Supreme Swings»","«Aeon Values»","«OMG Season»"],
+    a:1, note:"<b>«Supreme Swings»</b> (2020)." },
+  { tag:"Альбомы · факты", q:"Что Rocket выложил у себя в Telegram перед официальным релизом «Supreme Swings»?",
+    opts:["Манифест из 21 пункта + слил альбом","Трек-лист","Только обложку","Дату концерта"],
+    a:0, note:"Слил альбом заранее и выложил <b>манифест из 21 пункта</b> о том, что творчество важнее денег." },
+  { tag:"Showbiz School", q:"Дебютный EP Showbiz School (2021)?",
+    opts:["«All Day»","«Chronic Affect»","«Check»","«Все Сам»"],
+    a:1, note:"<b>«Chronic Affect»</b> (2021). На фитах Rocket, Fresco и Lildrughill." },
+  { tag:"Дискография · Rocket", q:"Что из этого НЕ альбом Rocket?",
+    opts:["«Ego Trippin'»","«Supreme Swings»","«Reefer Madness»","«Aeon Values»"],
+    a:2, note:"<b>«Reefer Madness» — это LILDRUGHILL</b>. Остальные — Rocket." },
+  { tag:"Треки · LILDRUGHILL", q:"Трек «Matrix» — с какого альбома LILDRUGHILL?",
+    opts:["«test drive: archive»","«rEVOLVE»","«Reefer Madness»","«EXIT»"],
+    a:1, note:"<b>«rEVOLVE»</b> (2023), закрывает альбом." },
+  { tag:"Дискография · LILDRUGHILL", q:"В каком году вышли сразу два полноформатника — «All Babies Fly» и «glow»?",
+    opts:["2019","2020","2021","2023"],
+    a:2, note:"<b>2021</b> — оба в один год." },
+  { tag:"Треки ↔ альбомы", q:"Трек «A a A» (feat. LILDRUGHILL) — с какого релиза Rocket?",
+    opts:["«Ego Trippin'»","«Aeon Values»","«Supreme Swings»","«glow»"],
+    a:1, note:"<b>«Aeon Values»</b> (2020)." },
+  { tag:"Студия / FRESCO", q:"В честь чего назван трек «Shmoney Sound»?",
+    opts:["В честь района","В честь студии Shmoney Sound","В честь альбома","В честь сленга"],
+    a:1, note:"В честь <b>студии Shmoney Sound</b>, которую поднял Showbiz School." },
+  { tag:"Дискография · LILDRUGHILL", q:"Какой из этих — НЕ релиз LILDRUGHILL?",
+    opts:["«glow»","«evolve»","«rEVOLVE»","«Supreme Swings»"],
+    a:3, note:"<b>«Supreme Swings» — это Rocket</b> (2020)." },
+  { tag:"Дискография · Rocket", q:"Под каким ником Rocket начинал?",
+    opts:["Sheluvs Rocket","Young Rocket","Rocketboy","mood"],
+    a:0, note:"Сначала <b>Sheluvs Rocket</b>, потом сократил до Rocket." },
+  { tag:"Треки · LILDRUGHILL", q:"На каком релизе LILDRUGHILL находится трек «Плуто флоу» (Pluto Flow)?",
+    opts:["«glow»","«rEVOLVE»","«Reefer Madness»","«test drive: archive»"],
+    a:1, note:"<b>«rEVOLVE»</b> (2023), четвёртый трек. На него он позже ссылался, когда под сниппетом с «Reefer Madness» его обвиняли в дипвойсе/тайп-бите." },
+  { tag:"Альбомы · факты", q:"Сколько треков на «Ego Trippin'»?",
+    opts:["7","9","10","14"],
+    a:2, note:"<b>10</b> треков." },
+  { tag:"Треки · LILDRUGHILL", q:"Трек «piñata» — с какого релиза LILDRUGHILL?",
+    opts:["«Reefer Madness»","«rEVOLVE»","«test drive: archive»","«All Babies Fly»"],
+    a:0, note:"<b>«Reefer Madness»</b> (EP, 2024)." },
+  { tag:"Отсылки", q:"На каком альбоме Rocket проходится по рэперам, которые цензурят (запикивают) свои строчки?",
+    opts:["«Fuck The Industry»","«Mansplain»","«Supreme Swings»","«Aeon Values»"],
+    a:0, note:"<b>«Fuck The Industry»</b> — там есть подкол тем, кто «запикан»." },
+  { tag:"Дискография · LILDRUGHILL", q:"Кто из старших артистов засветился (фит) на «STELLA» (2018)?",
+    opts:["LIZER","OG Buda","Big Baby Tape","Платина"],
+    a:0, note:"<b>LIZER</b> обратил внимание на ранние записи и появился на «STELLA»." },
+  { tag:"Дискография · Rocket", q:"«Supreme Swings» и «Aeon Values» вышли в…",
+    opts:["2019","2020","2021","2022"],
+    a:1, note:"Оба — <b>2020</b>. Supreme Swings (май), Aeon Values (август)." },
+  { tag:"Альбомы · факты", q:"Как официально назван релиз «Aeon Values»?",
+    opts:["Студийный альбом","EP","Микстейп","Сборник"],
+    a:2, note:"Официально это <b>микстейп</b> — расслабленный, «лазурный» летне-психоделический звук." },
+];
+
+const TOTAL=QUESTIONS.length;
+const LIMIT=720; // 12 минут
+let i=0, score=0, answered=0, locked=false, finished=false;
+let timeLeft=LIMIT, timerInt=null;
+const $=id=>document.getElementById(id);
+
+function fmt(t){ const m=Math.floor(t/60), s=t%60; return `${m}:${String(s).padStart(2,"0")}`; }
+function updateTimer(){ $("timer").textContent=fmt(timeLeft); }
+function startTimer(){
+  timeLeft=LIMIT; updateTimer();
+  $("timer").classList.remove("idle","warn");
+  timerInt=setInterval(()=>{
+    timeLeft--; updateTimer();
+    if(timeLeft<=60) $("timer").classList.add("warn");
+    if(timeLeft<=0){ stopTimer(); finish(true); }
+  },1000);
+}
+function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } }
+
+function start(){ finished=false; $("intro").classList.add("hidden"); $("quiz").classList.remove("hidden"); startTimer(); render(); }
+
+function render(){
+  locked=false;
+  const item=QUESTIONS[i];
+  $("tag").textContent=item.tag;
+  $("question").textContent=item.q;
+  $("count").textContent=`${String(i+1).padStart(2,"0")} / ${TOTAL}`;
+  $("fill").style.width=`${(i/TOTAL)*100}%`;
+  const keys=["A","B","C","D"];
+  const opts=$("opts"); opts.innerHTML="";
+  item.opts.forEach((text,idx)=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.innerHTML=`<span class="key">${keys[idx]}</span><span>${text}</span>`;
+    b.onclick=()=>choose(idx,b);
+    opts.appendChild(b);
+  });
+  const note=$("note"); note.classList.remove("show"); note.innerHTML="";
+  $("next").classList.add("hidden");
+  $("quiz").classList.remove("fade"); void $("quiz").offsetWidth; $("quiz").classList.add("fade");
+}
+
+function choose(idx,btn){
+  if(locked||finished) return; locked=true; answered++;
+  const item=QUESTIONS[i];
+  const all=[...document.querySelectorAll(".opt")];
+  all.forEach(o=>o.disabled=true);
+  if(idx===item.a){ btn.classList.add("correct"); score++; }
+  else{ btn.classList.add("wrong"); all[item.a].classList.add("correct"); }
+  all.forEach((o,k)=>{ if(k!==idx && k!==item.a) o.classList.add("dim"); });
+  const note=$("note"); note.innerHTML=item.note; void note.offsetWidth; note.classList.add("show");
+  $("next").textContent = (i===TOTAL-1) ? "Узнать вердикт →" : "Дальше →";
+  $("next").classList.remove("hidden");
+  $("fill").style.width=`${((i+1)/TOTAL)*100}%`;
+}
+
+function nextQ(){ if(finished) return; i++; if(i<TOTAL) render(); else finish(false); }
+
+function finish(timeout){
+  if(finished) return; finished=true;
+  stopTimer();
+  $("intro").classList.add("hidden");
+  $("quiz").classList.add("hidden");
+  const res=$("result"); res.classList.remove("hidden"); res.classList.add("fade");
+  $("timer").classList.add("idle"); $("timer").classList.remove("warn");
+
+  const detail=$("v-detail");
+  if(timeout){
+    detail.innerHTML=`<span class="to">⏱ время вышло</span> · кликнула на ${answered} из ${TOTAL} · верно ${score}`;
+  }else{
+    detail.innerHTML=`ответов дано: ${answered} из ${TOTAL} · осталось времени ${fmt(timeLeft)}`;
+  }
+
+  let t,b,tag; const pct=score/TOTAL;
+  if(pct<=0.30){ tag="уровень: ноль"; t="Случайный слушатель"; b="Пару названий слышала — и всё. Дискографию не отличает, годы и треки плывут. За SHMONEY разговор пока вести тебе."; }
+  else if(pct<=0.55){ tag="уровень: норм"; t="Знает базу"; b="Основное ловит, но в деталях путается: какой трек с какого альбома и какой год — уже сложно. Нормальная отправная точка."; }
+  else if(pct<=0.80){ tag="уровень: своя"; t="Реально в теме"; b="Различает релизы Rocket, Drug Hill и Showbiz, годы, треки и фиты знает. С таким уровнем можно нормально спорить о музыке."; }
+  else{ tag="уровень: легенда"; t="Своя на районе SHMONEY"; b="Знает дискографию по трекам, составы и инсайды лучше тебя. Не проверяй её — лучше слушай и запоминай."; }
+  $("sc").textContent=score; $("v-tag").textContent=tag; $("v-title").textContent=t; $("v-body").textContent=b;
+}
+
+function restart(){
+  stopTimer(); finished=false; i=0; score=0; answered=0; locked=false;
+  timeLeft=LIMIT; $("timer").textContent="12:00"; $("timer").classList.add("idle"); $("timer").classList.remove("warn");
+  $("result").classList.add("hidden");
+  $("intro").classList.remove("hidden"); $("intro").classList.add("fade");
+}
+
+document.getElementById("total").textContent=TOTAL;
+</script>
+</body>
+</html>
